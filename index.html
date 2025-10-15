@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Bicos de Pulverização</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            background: white;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        select {
+            cursor: pointer;
+            display: none; /* Esconder select nativo */
+        }
+
+        .custom-select {
+            position: relative;
+            width: 100%;
+        }
+
+        .select-selected {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            background: white;
+            display: flex;
+            align-items: center;
+            transition: border-color 0.3s;
+        }
+
+        .select-selected:hover,
+        .select-selected.select-arrow-active {
+            border-color: #667eea;
+        }
+
+        .select-selected::after {
+            content: '';
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 6px solid #333;
+            transition: transform 0.3s;
+            pointer-events: none;
+        }
+
+        .select-selected.select-arrow-active::after {
+            transform: translateY(-50%) rotate(180deg);
+        }
+
+        .select-items {
+            position: absolute;
+            background-color: white;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            z-index: 99;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .select-items.select-hide {
+            display: none;
+        }
+
+        .select-items div {
+            padding: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: background-color 0.2s;
+        }
+
+        .select-items div:hover {
+            background-color: #f0f0f0;
+        }
+
+        .select-items div:first-child {
+            border-radius: 10px 10px 0 0;
+        }
+
+        .select-items div:last-child {
+            border-radius: 0 0 10px 10px;
+        }
+
+        .color-swatch {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            margin-right: 10px;
+            flex-shrink: 0;
+            border: 1px solid rgba(0, 0, 0, 0.2);
+        }
+
+        .select-hide {
+            display: none;
+        }
+
+        .select-items div:first-child:hover {
+            border-radius: 10px 10px 0 0;
+        }
+
+        .select-items div:last-child:hover {
+            border-radius: 0 0 10px 10px;
+        }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .input-suffix {
+            position: relative;
+        }
+
+        .input-suffix input {
+            padding-right: 50px;
+        }
+
+        .input-suffix::after {
+            content: attr(data-suffix);
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 14px;
+            pointer-events: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-item {
+            margin-bottom: 15px;
+        }
+
+        .result-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .result-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚜 Calculadora de Pulverização PWM</h1>
+        <p class="subtitle">Calculadora para faixa de velocidade ideal para aplicação</p>
+
+        <div class="form-group">
+            <label for="nozzle">Bico de Pulverização</label>
+            <div class="custom-select">
+                <select id="nozzle">
+                    <!-- Opções serão adicionadas via JavaScript -->
+                </select>
+                <div class="select-selected">Selecione um bico</div>
+                <div class="select-items select-hide"></div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="targetRate">Taxa Alvo (L/ha)</label>
+            <div class="input-suffix" data-suffix="L/ha">
+                <input type="number" id="targetRate" step="0.1" value="160" min="0">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="spacing">Espaçamento entre Bicos (cm)</label>
+            <div class="input-suffix" data-suffix="cm">
+                <input type="number" id="spacing" step="0.01" value="0.5" min="0">
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="pressureMin">Pressão Mínima (bar)</label>
+                <div class="input-suffix" data-suffix="bar">
+                    <input type="number" id="pressureMin" step="0.1" value="2.0" min="0">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="pressureMax">Pressão Máxima (bar)</label>
+                <div class="input-suffix" data-suffix="bar">
+                    <input type="number" id="pressureMax" step="0.1" value="6.0" min="0">
+                </div>
+            </div>
+        </div>
+
+        <button onclick="calculate()">Calcular Velocidades</button>
+
+        <div class="results" id="results">
+            <div class="result-item">
+                <div class="result-label">Velocidade Mínima</div>
+                <div class="result-value" id="minSpeed">-</div>
+            </div>
+            <div class="result-item">
+                <div class="result-label">Velocidade Máxima</div>
+                <div class="result-value" id="maxSpeed">-</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const LHA_CONVERSION_FACTOR = 600;
+        const MIN_DUTY_CYCLE = 0.30;
+        const MAX_DUTY_CYCLE = 1.0;
+
+        const nozzleTable = [
+            {name: "ISO-0050", pressure: 3.0, flow: 0.2, color: "rgb(113, 106, 154)"},
+            {name: "ISO-0067", pressure: 3.0, flow: 0.25, color: "rgb(72, 78, 60)"},
+            {name: "ISO-0075", pressure: 3.0, flow: 0.3, color: "rgb(210, 152, 158)"},
+            {name: "ISO-01", pressure: 3.0, flow: 0.4, color: "rgb(229, 95, 37)"},
+            {name: "ISO-015", pressure: 3.0, flow: 0.6, color: "rgb(11, 136, 90)"},
+            {name: "ISO-02", pressure: 3.0, flow: 0.8, color: "rgb(247, 198, 65)"},
+            {name: "ISO-025", pressure: 3.0, flow: 1.0, color: "rgb(128, 82, 134)"},
+            {name: "ISO-03", pressure: 3.0, flow: 1.2, color: "rgb(0, 86, 128)"},
+            {name: "ISO-035", pressure: 3.0, flow: 1.4, color: "rgb(100, 21, 36)"},
+            {name: "ISO-04", pressure: 3.0, flow: 1.6, color: "rgb(209, 31, 39)"},
+            {name: "ISO-05", pressure: 3.0, flow: 2.0, color: "rgb(82, 51, 36)"},
+            {name: "ISO-06", pressure: 3.0, flow: 2.4, color: "rgb(145, 148, 149)"},
+            {name: "ISO-08", pressure: 3.0, flow: 3.2, color: "rgb(235, 234, 226)"},
+            {name: "ISO-10", pressure: 3.0, flow: 4.0, color: "rgb(9, 138, 179)"},
+            {name: "ISO-12", pressure: 3.0, flow: 4.8, color: "rgb(168, 44, 69)"},
+            {name: "ISO-14", pressure: 3.0, flow: 5.6, color: "rgb(149, 136, 101)"},
+            {name: "ISO-15", pressure: 3.0, flow: 6.0, color: "rgb(96, 155, 71)"},
+            {name: "ISO-16", pressure: 3.0, flow: 6.4, color: "rgb(159, 90, 48)"},
+            {name: "ISO-18", pressure: 3.0, flow: 7.2, color: "rgb(13, 142, 141)"},
+            {name: "ISO-20", pressure: 3.0, flow: 8.0, color: "rgb(30, 36, 41)"},
+            {name: "ISO-25", pressure: 3.0, flow: 10.0, color: "rgb(80, 89, 91)"},
+            {name: "ISO-30", pressure: 3.0, flow: 12.0, color: "rgb(199, 168, 128)"},
+            {name: "ISO-40", pressure: 3.0, flow: 16.0, color: "rgb(235, 234, 226)"},
+            {name: "ISO-50", pressure: 3.0, flow: 20.0, color: "rgb(128, 82, 134)"},
+            {name: "ISO-60", pressure: 3.0, flow: 24.0, color: "rgb(247, 198, 65)"},
+            {name: "ISO-80", pressure: 3.0, flow: 32.0, color: "rgb(229, 94, 37)"}
+        ];
+
+        // Preencher dropdown de bicos
+        const nozzleSelect = document.getElementById('nozzle');
+        const customSelect = document.querySelector('.custom-select');
+        const selectSelected = customSelect.querySelector('.select-selected');
+        const selectItems = customSelect.querySelector('.select-items');
+
+        nozzleTable.forEach((nozzle, index) => {
+            // Adicionar ao select nativo (para acessibilidade)
+            const option = document.createElement('option');
+            option.value = index;
+            option.textContent = `${nozzle.name} - ${nozzle.flow} L/min`;
+            if (index === 7) option.selected = true;
+            nozzleSelect.appendChild(option);
+
+            // Adicionar ao dropdown customizado
+            const div = document.createElement('div');
+            div.innerHTML = `<span class="color-swatch" style="background: ${nozzle.color}"></span>${nozzle.name} - ${nozzle.flow} L/min`;
+            div.setAttribute('data-value', index);
+            
+            div.addEventListener('click', function() {
+                nozzleSelect.value = this.getAttribute('data-value');
+                updateSelectedDisplay();
+                selectSelected.classList.remove('select-arrow-active');
+                selectItems.classList.add('select-hide');
+            });
+            
+            selectItems.appendChild(div);
+        });
+
+        function updateSelectedDisplay() {
+            const index = nozzleSelect.value;
+            const nozzle = nozzleTable[index];
+            selectSelected.innerHTML = `<span class="color-swatch" style="background: ${nozzle.color}"></span>${nozzle.name} - ${nozzle.flow} L/min`;
+        }
+
+        // Toggle dropdown
+        selectSelected.addEventListener('click', function(e) {
+            e.stopPropagation();
+            this.classList.toggle('select-arrow-active');
+            selectItems.classList.toggle('select-hide');
+        });
+
+        // Fechar dropdown ao clicar fora
+        document.addEventListener('click', function() {
+            selectSelected.classList.remove('select-arrow-active');
+            selectItems.classList.add('select-hide');
+        });
+
+        updateSelectedDisplay(); // Mostrar seleção inicial
+
+        function getK(nozzle) {
+            return nozzle.flow / Math.sqrt(nozzle.pressure);
+        }
+
+        function calculate() {
+            const nozzleIndex = parseInt(document.getElementById('nozzle').value);
+            const selectedNozzle = nozzleTable[nozzleIndex];
+            
+            const targetRate = parseFloat(document.getElementById('targetRate').value);
+            const spacing = parseFloat(document.getElementById('spacing').value / 100);
+            const pressureMin = parseFloat(document.getElementById('pressureMin').value);
+            const pressureMax = parseFloat(document.getElementById('pressureMax').value);
+
+            // Validações
+            if (targetRate <= 0 || spacing <= 0 || pressureMin <= 0 || pressureMax <= 0) {
+                alert('Todos os valores devem ser maiores que zero!');
+                return;
+            }
+
+            if (pressureMin >= pressureMax) {
+                alert('A pressão mínima deve ser menor que a pressão máxima!');
+                return;
+            }
+
+            const k = getK(selectedNozzle);
+
+            // Velocidade mínima com pressão e duty mínimo
+            const qMin = k * Math.sqrt(pressureMin) * MIN_DUTY_CYCLE;
+            const minKmh = (qMin * LHA_CONVERSION_FACTOR) / (targetRate * spacing);
+
+            // Velocidade máxima com pressão e duty máximos
+            const qMax = k * Math.sqrt(pressureMax) * MAX_DUTY_CYCLE;
+            const maxKmh = (qMax * LHA_CONVERSION_FACTOR) / (targetRate * spacing);
+
+            // Exibir resultados
+            document.getElementById('minSpeed').textContent = minKmh.toFixed(2) + ' km/h';
+            document.getElementById('maxSpeed').textContent = maxKmh.toFixed(2) + ' km/h';
+            document.getElementById('results').classList.add('show');
+        }
+    </script>
+</body>
+</html>
